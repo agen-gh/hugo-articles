@@ -6,22 +6,22 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Hugo-Theme-orange" alt="Hugo Theme" />
-  <img src="https://img.shields.io/github/last-commit/henglgh/hugo-articles" alt="Last Commit" />
-  <a href="https://github.com/henglgh/hugo-articles">
-    <img src="https://img.shields.io/github/stars/henglgh/hugo-articles?style=social" alt="Stars" />
+  <img src="https://img.shields.io/github/last-commit/agen-gh/hugo-articles" alt="Last Commit" />
+  <a href="https://github.com/agen-gh/hugo-articles">
+    <img src="https://img.shields.io/github/stars/agen-gh/hugo-articles?style=social" alt="Stars" />
   </a>
-  <a href="https://github.com/henglgh/hugo-articles/releases">
-    <img src="https://img.shields.io/github/v/release/henglgh/hugo-articles?label=release" alt="Release" />
+  <a href="https://github.com/agen-gh/hugo-articles/releases">
+    <img src="https://img.shields.io/github/v/release/agen-gh/hugo-articles?label=release" alt="Release" />
   </a>
 </p>
 
 <p align="center">
-  <a href="https://henglgh.github.io/hugo-articles/">
+  <a href="https://agen-gh.github.io/hugo-articles/">
     <img src="https://img.shields.io/badge/GitHub%20Pages-hugo--articles-blue?logo=github" alt="GitHub Pages" />
   </a>
 </p>
 
-![home](https://raw.githubusercontent.com/henglgh/hugo-articles/refs/heads/main/images/merged.jpg)
+![home](https://raw.githubusercontent.com/agen-gh/hugo-articles/refs/heads/main/images/merged.jpg)
 
 ## 特点
 - 支持亮/暗主题
@@ -44,7 +44,7 @@ mkdir themes
 ```
 将主题代码仓库clone到themes目录下
 ```bash
-git submodule add https://github.com/henglgh/hugo-articles themes/articles
+git submodule add https://github.com/agen-gh/hugo-articles themes/articles
 ```
 在`content/posts`目录（content目录下可以任意创建子目录，不一定是posts）下添加内容文件，文件内容模板如下：
 ```md
@@ -71,7 +71,7 @@ theme="articles"
 
 ### 配置
 ```toml
-baseURL = 'https://henglgh.github.io/blog'
+baseURL = 'https://agen-gh.github.io/blog'
 languageCode = 'en-us'
 timeZone = "Asia/Shanghai"
 title = '只是笔记'
@@ -89,7 +89,7 @@ ignoreFiles = ["themes/.*/content/.*"]
   [[params.social]]
     name = "GitHub"
     icon = "github"
-    url = "https://github.com/henglgh/blog"
+    url = "https://github.com/agen-gh/blog"
 
 [outputs]
   home = ["HTML", "JSON"]

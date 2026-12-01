@@ -1,4 +1,4 @@
-baseURL = 'https://henglgh.github.io/hugo-articles'
+baseURL = 'https://agen-gh.github.io/hugo-articles'
 languageCode = 'en-us'
 timeZone = "Asia/Shanghai"
 title = "只是笔记"
@@ -16,7 +16,7 @@ copyright = "© 阿根"
   [[params.social]]
     name = "GitHub"
     icon = "github"
-    url = "https://github.com/henglgh/hugo-articles"
+    url = "https://github.com/agen-gh/hugo-articles"
 
 [outputs]
   home = ["HTML", "JSON"]

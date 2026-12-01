@@ -13,9 +13,9 @@ Markdown支持插入图片，语法为`![图片描述](图片URL)`。
 
 例如：
 ```markdown
-![home](https://raw.githubusercontent.com/henglgh/hugo-articles/refs/heads/main/images/merged.jpg "主页")
+![home](https://raw.githubusercontent.com/agen-gh/hugo-articles/refs/heads/main/images/merged.jpg "主页")
 ```
 
-例如：![home](https://raw.githubusercontent.com/henglgh/hugo-articles/refs/heads/main/images/merged.jpg "主页")
+例如：![home](https://raw.githubusercontent.com/agen-gh/hugo-articles/refs/heads/main/images/merged.jpg "主页")
 
 图片前后都有文字时，在渲染过程中，把图片元素单独抽离出来，不与文字混在一起。

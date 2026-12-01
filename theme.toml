@@ -1,13 +1,13 @@
 name = 'articles'
 license = 'MIT'
-licenselink = 'https://github.com/henglgh/hugo-articles/LICENSE'
+licenselink = 'https://github.com/agen-gh/hugo-articles/LICENSE'
 description = 'A Hugo theme for articles'
 
 # The home page of the theme, where the source can be found
-homepage = 'https://github.com/henglgh/hugo-articles'
+homepage = 'https://github.com/agen-gh/hugo-articles'
 
 # If you have a running demo of the theme
-demosite = 'https://henglgh.github.io/hugo-articles'
+demosite = 'https://agen-gh.github.io/hugo-articles'
 
 # Taxonomy terms
 tags = ['blog', 'articles']
@@ -16,4 +16,4 @@ features = ['global search', 'white/dark theme', 'mobile adaptation']
 # If the theme has a single author
 [author]
   name = '阿根'
-  homepage = 'https://github.com/henglgh'
+  homepage = 'https://github.com/agen-gh'
