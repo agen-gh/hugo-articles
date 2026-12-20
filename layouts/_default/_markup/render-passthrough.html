@@ -1,0 +1,13 @@
+{{- /*
+  数学公式：在构建期用 Hugo 内置的 KaTeX 渲染成 HTML，浏览器不需要加载任何公式脚本。
+  输出 htmlAndMathml：HTML 负责显示，MathML 供屏幕阅读器使用。
+  需要站点配置 params.katex = true（或 params.math = true），并在 markup 里启用 passthrough 分隔符。
+*/ -}}
+{{- if not (or site.Params.katex site.Params.math) -}}
+  {{- .Inner -}}
+{{- else -}}
+  {{- $opts := dict "output" "htmlAndMathml" "displayMode" (eq .Type "block") "throwOnError" false -}}
+  {{- transform.ToMath .Inner $opts -}}
+  {{- /* 记下这一页有公式，head 据此加载 KaTeX 样式 */ -}}
+  {{- .Page.Store.Set "hasMath" true -}}
+{{- end -}}

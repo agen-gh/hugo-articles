@@ -1,76 +1,41 @@
-<head>
-  <meta charset="utf-8" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  {{- $title := ( .Title ) -}}
-  {{- if .IsHome -}}
-  <title>Home</title>
-  {{- else -}}
-  <title>{{ $title }}</title>
-  {{- end -}}
-  <link id="favIcon" rel="icon" type="image/png" href="{{ absURL "images/favicon.png" }}" />
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{if .IsPage}}{{ .Summary }}{{ else }}{{ with .Site.Params.description }}{{ . }}{{ end }}{{ end }}{{ end }}" />
-  <meta property="og:image" content="{{ .Site.Params.og_image }}"/>
-  {{ with .OutputFormats.Get "rss" -}}
-  {{ printf `<link rel="%s" type="%s" href="%s" title="%s" />` .Rel .MediaType.Type .Permalink $.Site.Title | safeHTML }}
-  {{ end -}}
+{{- $mode := .mode -}}
+{{- /* 站点图标取站名的第一个字 */ -}}
+{{- $mark := index (split site.Title "") 0 -}}
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }} · 返回首页">
+      <span class="mark" aria-hidden="true">{{ $mark }}</span>
+      <span class="name">{{ site.Title }}</span>
+    </a>
 
-  {{- template "_internal/opengraph.html" . -}}
-  {{- template "_internal/twitter_cards.html" . -}}
+    <nav class="nav" aria-label="站点导航">
+      {{- /* 可选：站点配置了 menus.main 时才出现 */ -}}
+      {{- range site.Menus.main }}
+      <a class="nav-link" href="{{ .URL }}">{{ or .Name .Identifier }}</a>
+      {{- end }}
+      {{- if site.Menus.main }}
+      <span class="nav-sep" aria-hidden="true"></span>
+      {{- end }}
 
-  {{ $fontStyle := resources.Get "css/fonts.css" | fingerprint }}
-  <link id="fontStyle" rel="stylesheet" type="text/css" href="{{ $fontStyle.Permalink }}">
+      {{- range site.Params.social }}
+      <a
+        class="icon-btn"
+        href="{{ .url }}"
+        target="_blank"
+        rel="noopener"
+        aria-label="{{ .name }}"
+        title="{{ .name }}"
+      >
+        {{ partial "icon.html" (.icon | default "link") }}
+      </a>
+      {{- end }}
 
-  {{ $mainStyle := resources.Get "css/main.css" | fingerprint }}
-  <link id="mainStyle" rel="stylesheet" type="text/css" media="screen" href="{{ $mainStyle.Permalink }}" />
-
-  {{ $headerStyle := resources.Get "css/header.css" | fingerprint }}
-  <link id="headerStyle" rel="stylesheet" type="text/css" href="{{ $headerStyle.Permalink }}">
-
-  {{ $footerStyle := resources.Get "css/footer.css" | fingerprint }}
-  <link id="footerStyle" rel="stylesheet" type="text/css" href="{{ $footerStyle.Permalink }}">
-
-  {{ $homeStyle := resources.Get "css/home.css" | fingerprint }}
-  <link id="homeStyle" rel="stylesheet" type="text/css" href="{{ $homeStyle.Permalink }}">
-
-  {{ $listStyle := resources.Get "css/list.css" | fingerprint }}
-  <link id="listStyle" rel="stylesheet" type="text/css" href="{{ $listStyle.Permalink }}">
-
-  {{ $termsStyle := resources.Get "css/terms.css" | fingerprint }}
-  <link id="termsStyle" rel="stylesheet" type="text/css" href="{{ $termsStyle.Permalink }}">
-
-  {{ $singleStyle := resources.Get "css/single.css" | fingerprint }}
-  <link id="singleStyle" rel="stylesheet" type="text/css" href="{{ $singleStyle.Permalink }}">
-
-  {{ $codeStyle := resources.Get "css/code.css" | fingerprint }}
-  <link id="codeStyle" rel="stylesheet" type="text/css" href="{{ $codeStyle.Permalink }}">
-
-  {{ $mermaidStyle := resources.Get "css/mermaid.css" | fingerprint }}
-  <link id="mermaidStyle" rel="stylesheet" type="text/css" href="{{ $mermaidStyle.Permalink }}">
-
-  {{ $oneLightStyle := resources.Get "css/onelight.css" | fingerprint }}
-  <link id="oneLightStyle" rel="stylesheet" type="text/css" href="{{ $oneLightStyle.Permalink }}" {{ if eq .Site.Params.mode "auto" }}media="(prefers-color-scheme: light)"{{ end }} />
-
-  <!-- KaTeX support -->
-  {{ with .Site.Params.katex }}
-  {{ $katexStyle := resources.Get "css/katex.min.css" | fingerprint }}
-  <link id="katexStyle" rel="stylesheet" type="text/css" href="{{ $katexStyle.Permalink }}"/>
-  {{ end }}
-
-  {{ $screenStyle := resources.Get "css/screen.css" | fingerprint }}
-  <link id="screenStyle" rel="stylesheet" type="text/css" href="{{ $screenStyle.Permalink }}">
-
-  <!-- Viewer support -->
-  {{- if eq .Kind "page" -}}
-  {{ $viewerStyle := resources.Get "css/viewer.min.css" | fingerprint }}
-  <link id="viewerStyle" rel="stylesheet" type="text/css" href="{{ $viewerStyle.Permalink }}">
-  {{- end -}}
-
-  {{- if or (eq .Site.Params.mode "auto") (eq .Site.Params.mode "dark") (eq .Site.Params.mode "toggle") -}}
-  {{ $darkStyle := resources.Get "css/dark.css" | fingerprint }}
-  <link id="darkStyle" rel="stylesheet" type="text/css" href="{{ $darkStyle.Permalink }}" {{ if eq .Site.Params.mode "auto" }}media="(prefers-color-scheme: dark)"{{ end }} {{ if eq .Site.Params.mode "toggle" }}disabled{{ end }} />
-
-  {{ $oneDarkStyle := resources.Get "css/onedark.css" | fingerprint }}
-  <link id="oneDarkStyle" rel="stylesheet" type="text/css" href="{{ $oneDarkStyle.Permalink }}" {{ if eq .Site.Params.mode "auto" }}media="(prefers-color-scheme: dark)"{{ end }} {{ if eq .Site.Params.mode "toggle" }}disabled{{ end }} />
-  {{ end }}
-</head>
+      {{- if eq $mode "toggle" }}
+      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+        {{ partial "icon.html" "moon" }}
+        {{ partial "icon.html" "sun" }}
+      </button>
+      {{- end }}
+    </nav>
+  </div>
+</header>

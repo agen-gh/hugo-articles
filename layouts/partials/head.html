@@ -1,28 +1,56 @@
-{{- if not (eq .Kind "page") -}}
-<header class="headerMain">
-	<div class="commonArticle headerMenu">
-		{{ if not .IsHome }}
-		<nav class="headerMenuHome">
-			<a href="{{ absURL "" }}" id="{{.Name}}" title="home"><i data-feather="home"></i></a>
-			{{ range .Site.Menus.main }}
-			<a href="{{ .URL }}" id="{{.Name}}" title="{{ .Name }}"><i data-feather="{{.Name}}"></i></a>
-			{{ end }}
-		</nav>
-		{{ end }}
-		<nav class="headerMenuSearch">
-			{{ partial "search.html" . }}
-		</nav>
-		<nav class="headerMenuOthers">
-			{{ if not .IsHome }}
-			{{- range $index, $key := .Site.Params.Social -}}
- 			<a href="{{ $key.url }}" title="{{ $key.name }}"><i data-feather="{{ $key.icon }}"></i></a>
- 			{{- end -}}
-			{{ if eq .Site.Params.mode "toggle" -}}
-			<a id="dark-mode-switch" title="sun" href="javascript:void(0);"><i id="theme-icon" data-feather="sun"></i></a>
-			{{ end }}
-			{{ end }}
-		</nav>
-	</div>
-	<div class="commonRightSide headerRightSide"></div>
-</header>
-{{- end -}}
+{{- $page := .page -}}
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<title>
+  {{- if $page.IsHome -}}
+  {{ site.Title }}{{ with site.Params.description }} · {{ . }}{{ end }}
+  {{- else if eq $page.Kind "404" -}}
+  页面不存在 · {{ site.Title }}
+  {{- else if eq $page.Kind "term" -}}
+  {{- /* Hugo 会把标签名的首字母大写，这里沿用标签原文，和页面上的 #标签 一致 */ -}}
+  #{{ $page.Data.Term }} · {{ site.Title }}
+  {{- else -}}
+  {{ $page.Title }} · {{ site.Title }}
+  {{- end -}}
+</title>
+{{- /* 404 页没有可被收录的内容，不给规范链接和分享卡片 */ -}}
+{{- if ne $page.Kind "404" }}
+<meta name="description" content="{{ with $page.Description }}{{ . | plainify }}{{ else }}{{ site.Params.description }}{{ end }}" />
+<link rel="canonical" href="{{ $page.Permalink }}" />
+{{- with site.Params.og_image }}
+<meta property="og:image" content="{{ . | absURL }}" />
+{{- end }}
+{{- template "_internal/opengraph.html" $page -}}
+{{- template "_internal/twitter_cards.html" $page -}}
+{{- end }}
+
+{{- /* 订阅入口：只有站点在 outputs 里开启了 RSS 才会出现 */ -}}
+{{- with $page.OutputFormats.Get "rss" }}
+<link rel="alternate" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ site.Title }}" />
+{{- end }}
+
+<link rel="icon" type="image/png" href="{{ "favicon.png" | absURL }}" />
+
+{{- /* 赶在首屏绘制前定好明暗，避免闪烁 */ -}}
+{{ partial "theme-init.html" .mode }}
+
+{{- /* 全站样式合并成这一个文件：令牌 → 基础 → 骨架 → 代码高亮 → 组件 */ -}}
+{{- $css := slice
+  (resources.Get "css/tokens.css")
+  (resources.Get "css/base.css")
+  (resources.Get "css/layout.css")
+  (resources.Get "css/chroma.css")
+  (resources.Get "css/components.css")
+  | resources.Concat "css/main.css"
+  | minify
+  | fingerprint
+}}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" />
+
+{{- /* KaTeX 样式只在页面里确实有公式时才加载（公式本身已在构建期渲染成 HTML） */ -}}
+{{- if $page.Store.Get "hasMath" }}
+{{- with resources.Get "css/katex.min.css" | fingerprint }}
+<link rel="stylesheet" href="{{ .RelPermalink }}" />
+{{- end }}
+{{- end }}

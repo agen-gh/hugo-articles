@@ -1,0 +1,32 @@
+{{- /*
+  文章列表里的一行：标题 + 日期，下面一行摘要和标签。
+  data-* 属性供首页的筛选和搜索使用。
+*/ -}}
+{{- $page := . -}}
+{{- $terms := $page.GetTerms "tags" -}}
+{{- $tags := slice -}}
+{{- range $terms }}{{ $tags = $tags | append .Data.Term }}{{ end -}}
+{{- /* description 没填时 Hugo 会回退到摘要；两者都可能是 HTML，统一转成纯文本 */ -}}
+{{- $summary := $page.Description | plainify -}}
+<article
+  class="row"
+  data-post
+  data-tags="{{ delimit $tags " " }}"
+  data-title="{{ $page.Title }}"
+  data-search="{{ lower (printf "%s %s" $page.Title (delimit $tags " ")) }}"
+>
+  <div class="row-top">
+    <a class="row-title" href="{{ $page.RelPermalink }}">{{ $page.Title }}</a>
+    <time datetime="{{ $page.Date.Format "2006-01-02" }}">{{ $page.Date.Format "2006-01-02" }}</time>
+  </div>
+  {{- if or $summary $tags }}
+  <div class="row-sum">
+    {{- with $summary }}
+    <p class="sum">{{ . }}</p>
+    {{- end }}
+    {{- range $terms }}
+    <span class="mini-tag">{{ .Data.Term }}</span>
+    {{- end }}
+  </div>
+  {{- end }}
+</article>

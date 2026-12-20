@@ -1,0 +1,3 @@
+{{- /* 标题：保留 Hugo 自动生成的锚点 id，并加一个悬停时出现的 # 链接 */ -}}
+{{- $id := .Anchor | default (printf "h-%s" (.Text | string | anchorize)) -}}
+<h{{ .Level }} id="{{ $id }}">{{ .Text }}<a class="anchor" href="#{{ $id }}" aria-label="指向本节的链接">#</a></h{{ .Level }}>

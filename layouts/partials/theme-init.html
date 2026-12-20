@@ -1,0 +1,14 @@
+{{- /* 在首屏绘制前确定主题。toggle：记住的手动选择 > 系统；auto：始终跟随系统；dark / light 已在服务端写死。 */ -}}
+<script>
+  (function (d, m) {
+    var t = null;
+    try {
+      t = localStorage.getItem("theme");
+    } catch (e) {}
+    var sys = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    d.setAttribute(
+      "data-theme",
+      m === "dark" || m === "light" ? m : m === "auto" ? sys : t === "dark" || t === "light" ? t : sys,
+    );
+  })(document.documentElement, "{{ . }}");
+</script>

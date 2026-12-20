@@ -1,68 +1,36 @@
-<!DOCTYPE html>
-<html lang="{{ .Site.Language.Lang }}">
-  {{ partial "header.html" . }}
-  <body>
-    <main class="commonMain homeMain">
-      <article class="commonArticle homeArticle">
-        <section class="home-header">
-          <h1 class="site-title">{{ .Site.Title }}</h1>
-          <div class="site-icons">
-            <a href="{{ absURL "" }}" title="home"><i data-feather="home"></i></a>
-            {{- range $index, $key := .Site.Params.Social -}}
-            <a href="{{ $key.url }}" title="{{ $key.name }}"><i data-feather="{{ $key.icon }}"></i></a>
-            {{- end -}}
-            {{ if eq .Site.Params.mode "toggle" -}}
-            <a id="dark-mode-switch" title="sun" href="javascript:void(0);"><i id="theme-icon" data-feather="sun"></i></a>
-            {{ end }}
-          </div>
-        </section>
+{{ define "main" }}
+  {{- /* 隐藏的文章（front matter 里 hidden: true）不出现在任何列表里 */ -}}
+  {{- $pages := where site.RegularPages "Params.hidden" "ne" true -}}
+  <main class="layout">
+    <div class="main-col">
+      <section class="hero">
+        <h1 class="site-title">{{ site.Title }}</h1>
+        {{- with site.Params.description }}
+        <p class="site-desc">{{ . }}</p>
+        {{- end }}
+        {{ partial "search.html" . }}
+      </section>
 
-        <section class="search-line-container">
-          <input type="text" class="search-line-input" placeholder="">
-          <i data-feather="search" class="search-icon"></i>
-        </section>
+      <section class="posts" aria-label="文章列表">
+        <div class="section-head">
+          <h2 class="section-title" data-list-title>全部文章</h2>
+          <span class="count" data-list-count>{{ len $pages }} 篇</span>
+        </div>
 
-        <section class="tabs-container">
-          <div class="tabs-wrapper">
-            <button class="tabs-nav-btn prev" id="tabsPrevBtn" title="向左滑动">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="15 18 9 12 15 6"></polyline>
-              </svg>
-            </button>
-            <div class="tabs-header" id="tabsHeader">
-            {{ $tags := .Site.Taxonomies.tags }}
-            {{ $firstTag := true }}
-            {{ range $name, $taxonomy := $tags }}
-            <button class="tab-btn{{ if $firstTag }} active{{ $firstTag = false }}{{ end }}" data-tag="{{ $name }}">{{ $name }}</button>
-            {{ end }}
-            </div>
-            <button class="tabs-nav-btn next" id="tabsNextBtn" title="向右滑动">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </button>
+        {{- /* 所有文章都渲染在页面里，筛选和搜索是纯前端过滤 */ -}}
+        <div class="list" data-filter-list>
+          {{- range $pages.ByDate.Reverse }}
+          {{ partial "post-row.html" . }}
+          {{- end }}
+          <div class="empty" hidden>
+            {{ partial "icon.html" "search" }}
+            <p>没有找到匹配的文章</p>
+            <span>换个关键词试试</span>
           </div>
+        </div>
+      </section>
+    </div>
 
-          <div class="tabs-content">
-            <div class="search-no-results">没有找到匹配的文章</div>
-            {{ $firstTab := true }}
-            {{ range $tagName, $taxonomy := .Site.Taxonomies.tags }}
-            <div class="tab-pane{{ if $firstTab }} active{{ $firstTab = false }}{{ end }}" data-tab-content="{{ $tagName }}">
-              {{ $pages := where $taxonomy.Pages "Params.hidden" "ne" true }}
-              {{ range $pages }}
-              <section class="content-entry">
-                <span class="content-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></span>
-                <time class="content-time">{{ dateFormat "2006年01月02日 15:04" .Date }}</time>
-              </section>
-              {{ end }}
-            </div>
-            {{ end }}
-          </div>
-        </section>
-      </article>
-      <aside class="commonRightSide homeRightSide">
-      </aside>
-    </main>
-    {{ partial "footer.html" . }}
-  </body>
-</html>
+    {{ partial "sidebar.html" (dict "page" . "filter" true) }}
+  </main>
+{{ end }}

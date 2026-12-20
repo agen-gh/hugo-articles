@@ -1,9 +1,43 @@
-<!DOCTYPE html>
-<html lang="{{ .Site.Language.Lang }}">
-    {{- partial "header.html" . -}}
-    <body>
-    {{- partial "head.html" . -}}
-    {{- block "main" . }}{{- end }}
+{{- /*
+  全站唯一的文档骨架。
+
+  正文必须先于 <head> 渲染：公式和 Mermaid 的 render hook 是在渲染正文时
+  才往 .Store 里写标记的，head 里要靠这些标记决定是否加载 KaTeX 样式。
+*/ -}}
+{{- $noop := .WordCount -}}
+
+{{- /* 主题模式：toggle（默认）跟随系统并可手动切换；auto 只跟随系统；dark / light 强制 */ -}}
+{{- $mode := string (site.Params.mode | default "toggle") -}}
+{{- if not (in (slice "toggle" "auto" "dark" "light") $mode) }}{{ $mode = "toggle" }}{{ end -}}
+{{- $forced := cond (in (slice "dark" "light") $mode) $mode "" -}}
+
+{{- /* 强调色：只接受十六进制颜色，避免把任意文本写进 style 属性 */ -}}
+{{- $light := string (site.Params.accentColor | default "") -}}
+{{- $dark := string (site.Params.accentColorDark | default "") -}}
+{{- $style := "" -}}
+{{- with and $light (findRE "^[0-9a-fA-F]{3,8}$" (strings.TrimPrefix "#" $light)) }}{{ $style = printf "--accent-light:%s;" $light }}{{ end -}}
+{{- with and $dark (findRE "^[0-9a-fA-F]{3,8}$" (strings.TrimPrefix "#" $dark)) }}{{ $style = printf "%s--accent-dark:%s;" $style $dark }}{{ end -}}
+<!doctype html>
+<html
+  lang="{{ site.Language.Locale | default site.Language.Lang }}"
+  data-theme-mode="{{ $mode }}"
+  {{- with $forced }}
+  data-theme="{{ . }}"
+  {{- end }}
+  {{- with $style }}
+  style="{{ . | safeCSS }}"
+  {{- end }}
+>
+  <head>
+    {{ partial "head.html" (dict "page" . "mode" $mode) }}
+  </head>
+  <body{{ if .Store.Get "hasMermaid" }} data-mermaid="{{ "js/vendor/mermaid.min.js" | absURL }}"{{ end }}>
+    {{ partial "header.html" (dict "page" . "mode" $mode) }}
+
+    {{ block "main" . }}{{ end }}
+
     {{ partial "footer.html" . }}
-    </body>
+
+    {{ partial "scripts.html" . }}
+  </body>
 </html>

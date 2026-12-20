@@ -1,0 +1,13 @@
+{{- /* 全站脚本合并成一个文件，defer 加载。各模块互不依赖，靠 DOM 和 themechange 事件协作 */ -}}
+{{- $js := slice
+  (resources.Get "js/theme.js")
+  (resources.Get "js/home.js")
+  (resources.Get "js/toc.js")
+  (resources.Get "js/code.js")
+  (resources.Get "js/prose.js")
+  (resources.Get "js/mermaid.js")
+  | resources.Concat "js/main.js"
+  | minify
+  | fingerprint
+}}
+<script defer src="{{ $js.RelPermalink }}"></script>

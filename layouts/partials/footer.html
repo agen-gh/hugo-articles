@@ -1,93 +1,21 @@
-<footer class="commonMain footerMain">
-  <div class="commonArticle footerMenu">
-    <span>{{ dateFormat "2006" now }} {{ with .Site.Copyright }} {{ . }} {{ end }}</span>
+{{- /* 版权信息里没有年份时补上当前年份，例如 "© 阿根" → "© 2026 阿根" */ -}}
+{{- $c := string (site.Copyright | default "") -}}
+{{- $year := now.Format "2006" -}}
+<footer class="site-footer">
+  <div class="inner">
+    <span>
+      {{- if and $c (not (findRE `\d{4}` $c)) -}}
+      {{- if hasPrefix $c "©" -}}
+      © {{ $year }}{{ strings.TrimPrefix "©" $c | strings.TrimLeft " " | printf " %s" }}
+      {{- else -}}
+      {{ $year }} {{ $c }}
+      {{- end -}}
+      {{- else if $c -}}
+      {{ $c }}
+      {{- else -}}
+      © {{ $year }}
+      {{- end -}}
+    </span>
+    <span>{{ site.Params.footer | default `由 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> 驱动` | safeHTML }}</span>
   </div>
-  <div class="commonRightSide footerRightSide"></div>
 </footer>
-
-<!-- 矢量图加载 -->
-{{- if or (isset .Site.Params "social") (eq .Site.Params.mode "toggle") -}}
-<script src="{{ absURL "js/feather.min.js" }}"></script>
-<!-- <script>feather.replace()</script> -->
-{{- end -}}
-
-<!-- 代码复制功能 -->
-{{- if eq .Kind "page" -}}
-<script src="{{ absURL "js/code-copy.js" }}"></script>
-{{- end -}}
-
-<!-- Mathjax 支持 -->
-{{- if eq .Kind "page" -}}
-{{ with .Site.Params.mathjax }}
-<script type="text/javascript" src="{{ absURL "js/MathJax.js "}}"></script>
-
-<!-- inline Mathjax -->
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-  tex2jax: {
-    inlineMath: [['$','$'], ['\\(','\\)']],
-    displayMath: [['$$','$$'], ['\[','\]']],
-    processEscapes: true,
-    processEnvironments: true,
-    skipTags: ['script', 'noscript', 'style', 'textarea', 'pre'],
-    TeX: { equationNumbers: { autoNumber: "AMS" },
-          extensions: ["AMSmath.js", "AMSsymbols.js"] }
-  }
-});
-</script>
-{{ end }}
-{{- end -}}
-
-<!-- KaTeX 支持 -->
-{{- if eq .Kind "page" -}}
-{{ with .Site.Params.katex }}
-<script defer src="{{ absURL "js/katex.min.js" }}"></script>
-<script defer src="{{ absURL "js/katex-auto-render.min.js" }}"></script>
-
-<!-- inline KaTeX -->
-<script>
-  document.addEventListener("DOMContentLoaded", function() {
-    renderMathInElement(document.body, {
-      delimiters: [
-        {left: "$$", right: "$$", display: true},
-        {left: "$", right: "$", display: false}
-      ]
-    });
-  });
-</script>
-{{ end }}
-{{- end -}}
-
-<!-- 导航栏跳转处理 -->
-{{- if eq .Kind "page" -}}
-<script src="{{ absURL "js/toc-render.js" }}"></script>
-{{- end -}}
-
-<!-- Mermaid图表渲染 -->
-{{- if eq .Kind "page" -}}
-<script type="text/javascript" src="{{ absURL "js/mermaid.min.js" }}"></script>
-<script type="text/javascript" src="{{ absURL "js/mermaid-render.js" }}"></script>
-{{- end -}}
-
-<!-- SVG渲染 -->
-{{- if eq .Kind "page" -}}
-<script type="text/javascript" src="{{ absURL "js/svg-pan-zoom.min.js" }}"></script>
-<script type="text/javascript" src="{{ absURL "js/svg-render.js" }}"></script>
-{{- end -}}
-
-<!-- 图片渲染 -->
-{{- if eq .Kind "page" -}}
-<script type="text/javascript" src="{{ absURL "js/viewer.min.js" }}"></script>
-<script type="text/javascript" src="{{ absURL "js/image-viewer-render.js" }}"></script>
-{{- end -}}
-
-<!-- 主题切换功能 (必须放在最后)-->
-{{- if eq .Site.Params.mode "toggle" -}}
-<script src="{{ absURL "js/theme-render.js" }}"></script>
-{{- end -}}
-
-<!-- 首页标签功能 -->
-{{- if .IsHome -}}
-<script src="{{ absURL "js/tabs.js" }}"></script>
-<script src="{{ absURL "js/home-search.js" }}"></script>
-{{- end -}}

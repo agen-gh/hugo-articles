@@ -1,17 +1,29 @@
 {{ define "main" }}
-<main class="commonMain termsMain">
-  <article class="commonArticle termsArticle">
-    <h1 class="page-title">Archives</h1>
-    <section class="content">
-      <ul class="tags">
-        {{ range $name, $taxonomy := .Site.Taxonomies.tags }}
-        <li>
-          <a href="{{ "tags/" | absURL }}{{ $name | urlize }}">{{ $name }}</a>({{ $taxonomy.Count }})
-        </li>
-        {{ end }}
-      </ul>
-    </section>
-  </article>
-  <aside class="commonRightSide termsRightSide"></aside>
-</main>
+  {{- /* 标签总览：和首页同一套栅格，所有标签按文章数从多到少排列 */ -}}
+  {{- $tags := slice -}}
+  {{- range $name, $tax := site.Taxonomies.tags -}}
+  {{- $tags = $tags | append (dict "name" $name "count" (len (where $tax.Pages "Params.hidden" "ne" true)) "url" $tax.Page.RelPermalink) -}}
+  {{- end -}}
+  {{- $tags = sort $tags "count" "desc" -}}
+  <main class="layout">
+    <div class="main-col">
+      <header class="page-head">
+        <h1 class="page-title">{{ .Title }}</h1>
+        {{- with .Description }}
+        <p class="page-desc">{{ . | plainify }}</p>
+        {{- end }}
+      </header>
+
+      <div class="pills">
+        {{- range $tags }}
+        <a class="pill" href="{{ .url }}">{{ .name }}<span class="n">{{ .count }}</span></a>
+        {{- else }}
+        <p class="page-desc">还没有文章带标签。</p>
+        {{- end }}
+      </div>
+    </div>
+
+    {{- /* 标签已经在主栏里列出来了，侧栏不再重复 */ -}}
+    {{ partial "sidebar.html" (dict "page" . "showTags" false) }}
+  </main>
 {{ end }}

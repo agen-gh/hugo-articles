@@ -1,0 +1,17 @@
+{{- /* 代码块：普通代码带语言标签和复制按钮；mermaid 交给脚本在页面空闲时渲染 */ -}}
+{{- if eq .Type "mermaid" -}}
+  {{- /* 记下这一页有图表，baseof 据此决定是否提供渲染库的地址 */ -}}
+  {{- .Page.Store.Set "hasMermaid" true -}}
+<pre class="mermaid">{{ .Inner }}</pre>
+{{- else -}}
+  {{- $lang := .Type | default "text" -}}
+<div class="code-block">
+  {{- /* 没标注语言时不显示标题栏，脚本会补一个只放复制按钮的 */ -}}
+  {{- with .Type }}
+  <div class="code-head">
+    <span class="code-lang">{{ . }}</span>
+  </div>
+  {{- end }}
+  {{- highlight .Inner $lang .Options -}}
+</div>
+{{- end -}}

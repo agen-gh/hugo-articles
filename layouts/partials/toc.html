@@ -1,0 +1,5 @@
+{{- /* 目录。Hugo 输出的是 <nav id="TableOfContents">，这里去掉外层的 nav 换成自己的 id，避免同一页面出现重复 id */ -}}
+{{- $inner := replaceRE `^<nav[^>]*>|</nav>$` "" (string .page.TableOfContents) -}}
+<nav class="toc" id="{{ .id }}" aria-label="目录">
+  {{- $inner | safeHTML -}}
+</nav>

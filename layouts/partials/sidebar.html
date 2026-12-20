@@ -1,0 +1,71 @@
+{{- /*
+  右侧栏：概览 → 标签 → 链接。
+  filter=true（首页）时标签用于就地筛选，没有脚本时是指向标签页的普通链接；
+  其它页面里标签是普通链接，current 指定的标签会标为当前项。
+  showTags=false 时不输出标签区块（标签总览页的主栏已经列了全部标签）。
+*/ -}}
+{{- $filter := .filter | default false -}}
+{{- $current := .current | default "" -}}
+{{- $showTags := .showTags | default true -}}
+{{- $pages := where site.RegularPages "Params.hidden" "ne" true -}}
+
+{{- /* 标签按文章数从多到少排列，隐藏的文章不计入 */ -}}
+{{- $tags := slice -}}
+{{- range $name, $tax := site.Taxonomies.tags -}}
+  {{- $tags = $tags | append (dict "name" $name "count" (len (where $tax.Pages "Params.hidden" "ne" true)) "url" $tax.Page.RelPermalink) -}}
+{{- end -}}
+{{- $tags = sort $tags "count" "desc" -}}
+
+<aside class="sidebar" aria-label="侧边栏">
+  <section class="sidebar-block sidebar-block--stats">
+    <h2 class="sidebar-title">概览</h2>
+    <div class="stats">
+      <div class="stat"><b>{{ len $pages }}</b><span>篇文章</span></div>
+      <div class="stat"><b>{{ len $tags }}</b><span>个标签</span></div>
+      <div class="stat stat--wide">
+        <span>最近更新</span>
+        <b>{{ range first 1 $pages.ByDate.Reverse }}{{ .Date.Format "2006-01-02" }}{{ end }}</b>
+      </div>
+    </div>
+  </section>
+
+  {{- if $showTags }}
+  <section class="sidebar-block sidebar-block--tags">
+    <h2 class="sidebar-title">标签</h2>
+    <div class="pills">
+      {{- if $filter }}
+      <a class="pill" href="{{ site.Home.RelPermalink }}" data-pill="all">全部<span class="n">{{ len $pages }}</span></a>
+      {{- end }}
+      {{- range $tags }}
+      <a
+        class="pill"
+        href="{{ .url }}"
+        {{- if $filter }}
+        data-pill="{{ .name }}"
+        {{- else if eq .name $current }}
+        aria-current="page"
+        {{- end }}
+      >
+        {{ .name }}<span class="n">{{ .count }}</span>
+      </a>
+      {{- end }}
+    </div>
+  </section>
+  {{- end }}
+
+  {{- if or (site.Params.social) (site.Home.OutputFormats.Get "rss") }}
+  <section class="sidebar-block sidebar-block--links">
+    <h2 class="sidebar-title">链接</h2>
+    <div class="links">
+      {{- range site.Params.social }}
+      <a class="link" href="{{ .url }}" target="_blank" rel="noopener">
+        {{ partial "icon.html" (.icon | default "link") }}{{ .name }}
+      </a>
+      {{- end }}
+      {{- with site.Home.OutputFormats.Get "rss" }}
+      <a class="link" href="{{ .RelPermalink }}">{{ partial "icon.html" "rss" }}RSS 订阅</a>
+      {{- end }}
+    </div>
+  </section>
+  {{- end }}
+</aside>

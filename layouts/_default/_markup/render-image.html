@@ -1,0 +1,10 @@
+{{- /* 图片：懒加载，点击放大由脚本提供 */ -}}
+<img
+  src="{{ .Destination }}"
+  alt="{{ .PlainText }}"
+  {{- with .Title }}
+  title="{{ . }}"
+  {{- end }}
+  loading="lazy"
+  decoding="async"
+/>

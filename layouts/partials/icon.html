@@ -1,0 +1,4 @@
+{{- /* 内联图标：资源来自 Feather（MIT），放在 assets/icons/<name>.svg，未知的名字回退到 link */ -}}
+{{- $name := . -}}
+{{- $svg := resources.Get (printf "icons/%s.svg" $name) | default (resources.Get "icons/link.svg") -}}
+{{- $svg.Content | replaceRE `<svg ` (printf `<svg class="icon icon-%s" ` $name) | safeHTML -}}

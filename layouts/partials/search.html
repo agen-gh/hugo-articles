@@ -1,13 +1,12 @@
-<div class="searchContainer">
-  <input class="searchInput" type="search" id="search" placeholder="Search...">
-  <div class="searchOutput" id="searchResults"></div>
+{{- /* 搜索框：快捷键提示（⌘ K / Ctrl K）由脚本按当前系统补上 */ -}}
+<div class="search">
+  {{ partial "icon.html" "search" }}
+  <input
+    class="field"
+    type="search"
+    placeholder="搜索文章…"
+    aria-label="搜索文章"
+    autocomplete="off"
+    data-search-input
+  />
 </div>
-
-<script>
-   window.SEARCH_INDEX_URL = '{{ "index.json" | absURL }}';
-</script>
-<script src="{{ "js/lunr.min.js" | absURL }}"></script>
-<script src="{{ "js/lunr.stemmer.support.js" | absURL }}"></script>
-<script src="{{ "js/lunr.zh.js" | absURL }}"></script>
-<script src="{{ "js/lunr.multi.js" | absURL }}"></script>
-<script src="{{ "js/search.js" | absURL }}"></script>

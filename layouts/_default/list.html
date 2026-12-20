@@ -1,34 +1,28 @@
 {{ define "main" }}
-<main class="commonMain listMain">
-  <article class="commonArticle listArticle">
-    {{ if isset .Data "Term" }}
-    <h1>🏷️{{ .Data.Term}}</h1>
-    {{ else }}
-    <h1 class="page-title">Articles</h1>
-    {{ end }}
-    <section class="content">
-      <ul class="posts">
-        {{- range .Data.Pages -}}
-          {{- if (not (in (.Site.Params.excludedTypes | default (slice "page")) .Type)) -}}
-          <li class="post">
-            <a href="{{ .RelPermalink }}"><time>{{ dateFormat "2006-01-02" .Date }}</time> {{.Title}}</a>
-          </li>
-          {{- end -}}
-        {{- end -}}
-      </ul>
-    </section>
-    <section class="placeholder"></section>
-  </article>
-  <aside class="commonRightSide listRightSide">
-    <section class="content">
-      <ul class="tags">
-        {{ range $name, $taxonomy := .Site.Taxonomies.tags }}
-        <li>
-          <a href="{{ "tags/" | absURL }}{{ $name | urlize }}"><i data-feather="tag"></i>{{ $name }}</a>({{ $taxonomy.Count }})
-        </li>
-        {{ end }}
-      </ul>
-    </section>
-  </aside>
-</main>
+  {{- /* 分节页（如 /posts/）和单个标签页（如 /tags/ceph/）共用 */ -}}
+  {{- $isTerm := eq .Kind "term" -}}
+  {{- $pages := where .Pages "Params.hidden" "ne" true -}}
+  <main class="layout">
+    <div class="main-col">
+      <header class="page-head">
+        <h1 class="page-title">{{ if $isTerm }}#{{ .Data.Term }}{{ else }}{{ .Title }}{{ end }}</h1>
+        {{- with .Description }}
+        <p class="page-desc">{{ . | plainify }}</p>
+        {{- end }}
+      </header>
+
+      <section class="posts" aria-label="文章列表">
+        <div class="list">
+          {{- range $pages.ByDate.Reverse }}
+          {{ partial "post-row.html" . }}
+          {{- else }}
+          <div class="empty"><p>这里还没有文章</p></div>
+          {{- end }}
+        </div>
+      </section>
+    </div>
+
+    {{- /* 标签页里把当前标签标出来；分节页没有当前标签 */ -}}
+    {{ partial "sidebar.html" (dict "page" . "current" (.Data.Term | default "")) }}
+  </main>
 {{ end }}
