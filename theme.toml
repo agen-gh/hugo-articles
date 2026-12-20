@@ -23,7 +23,7 @@ features = [
   'table of contents',
   'code block with copy button',
   'math (KaTeX, rendered at build time)',
-  'mermaid diagrams',
+  'mermaid diagrams with zoomable viewer',
   'image lightbox',
   'rss',
   '404 page',

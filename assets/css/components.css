@@ -661,20 +661,213 @@ a.mini-tag:hover {
 }
 
 /* ---------- Mermaid 图表 ---------- */
-.mermaid {
+/* 文章里是一张按卡片宽度完整显示的预览；点击后在弹窗（.viewer）里放大查看 */
+.diagram {
+  position: relative;
   margin: 1.4em 0;
-  padding: 16px;
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   background: var(--card);
-  overflow-x: auto;
-  text-align: center;
-  font-family: var(--font-sans);
+  overflow: hidden;
 }
 
-.mermaid svg {
-  max-width: 100%;
+.diagram-frame {
+  padding: 16px;
+  overflow-x: auto;
+  cursor: zoom-in;
+}
+
+.diagram pre {
+  padding: 0;
+}
+
+/* 有的图表类型（如旅程图）会给 svg 写一个偏大的高度，按 viewBox 的比例来才不会留一大块空白 */
+.diagram-frame svg {
   height: auto;
+}
+
+/* 渲染完成前这里还只是源码（或语法错误的提示），没有可放大的东西 */
+.diagram:not(.is-rendered) .diagram-frame {
+  cursor: auto;
+}
+
+.diagram:not(.is-rendered) .diagram-expand {
+  display: none;
+}
+
+/* 角落里的放大按钮：鼠标指向卡片或键盘聚焦时出现；触屏没有悬停，常驻显示 */
+.diagram-expand {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  color: var(--fg-2);
+  opacity: 0;
+  transition:
+    opacity var(--dur) var(--ease),
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.diagram:hover .diagram-expand,
+.diagram-expand:focus-visible {
+  opacity: 1;
+}
+
+.diagram-expand:hover {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+
+.diagram-expand .icon {
+  width: 15px;
+  height: 15px;
+}
+
+@media (hover: none) {
+  .diagram-expand {
+    opacity: 1;
+  }
+}
+
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.zoom-btn {
+  height: 24px;
+  min-width: 24px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-2);
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.zoom-btn:hover {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+
+.zoom-btn[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.zoom-value {
+  min-width: 46px;
+}
+
+@media (max-width: 640px) {
+  .zoom-btn {
+    height: 30px;
+    min-width: 30px;
+    padding: 0 8px;
+  }
+
+  .zoom-value {
+    min-width: 50px;
+  }
+}
+
+/* ---------- 图表查看器（原生 dialog，由脚本创建） ---------- */
+.viewer {
+  width: min(1400px, 94vw);
+  height: 90vh;
+  height: 90dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--bg);
+  color: var(--fg);
+  overflow: hidden;
+}
+
+.viewer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.viewer::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+.viewer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px 6px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+
+.viewer-title {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--fg-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viewer-tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 图表区：放不下时在这里滚动，脚本另外提供缩放和按住拖动。点空白处关闭 */
+.viewer-canvas {
+  flex: 1;
+  min-height: 0;
+  padding: 32px;
+  display: flex;
+  overflow: auto;
+  overscroll-behavior: contain;
+  cursor: zoom-out;
+}
+
+/* margin: auto 让放得下的图表居中，放不下时也能滚到每一处 */
+.viewer-stage {
+  flex: none;
+  margin: auto;
+}
+
+.viewer-canvas svg {
+  display: block;
+  max-width: none;
+  user-select: none;
+}
+
+.viewer-canvas.is-pannable svg {
+  cursor: grab;
+}
+
+.viewer-canvas.is-dragging svg {
+  cursor: grabbing;
+}
+
+@media (max-width: 640px) {
+  .viewer-canvas {
+    padding: 16px;
+  }
 }
 
 /* ---------- 图片灯箱（原生 dialog，由脚本创建） ---------- */

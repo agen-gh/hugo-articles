@@ -2,7 +2,25 @@
 {{- if eq .Type "mermaid" -}}
   {{- /* 记下这一页有图表，baseof 据此决定是否提供渲染库的地址 */ -}}
   {{- .Page.Store.Set "hasMermaid" true -}}
+
+  {{- /* 图表类型取源码第一条非注释行的第一个词，认不出来就留空。只用于无障碍说明 */ -}}
+  {{- $type := "" -}}
+  {{- range split (strings.TrimSpace .Inner) "\n" -}}
+    {{- $line := strings.TrimSpace . -}}
+    {{- if and (not $type) $line (not (hasPrefix $line "%%")) }}
+      {{- $word := index (split $line " ") 0 -}}
+      {{- if findRE "^(flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(-v2)?|erDiagram|journey|gantt|pie|quadrantChart|requirementDiagram|gitGraph|C4[A-Za-z]*|mindmap|timeline|zenuml|sankey|xychart|block|packet|kanban|architecture|radar|treemap)(-beta|-v2)?$" $word }}
+        {{- $type = $word -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- /* 文章里按卡片宽度完整显示；点击图表或角落的按钮，由脚本在弹窗里放大查看 */ -}}
+<div class="diagram" data-type="{{ $type }}">
+  <div class="diagram-frame">
 <pre class="mermaid">{{ .Inner }}</pre>
+  </div>
+  <button type="button" class="diagram-expand" aria-label="放大查看{{ with $type }} {{ . }} {{ end }}图表" title="放大查看">{{ partial "icon.html" "maximize" }}</button>
+</div>
 {{- else -}}
   {{- $lang := .Type | default "text" -}}
 <div class="code-block">
