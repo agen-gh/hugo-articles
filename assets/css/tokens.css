@@ -22,7 +22,7 @@
   --border-strong: #d4d4d8;
 
   /* 强调色。--accent-light / --accent-dark 可由站点配置 params.accentColor /
-     params.accentColorDark 覆盖 */
+     params.accentColorDark 覆盖；读者在侧栏切换主题色时改的也是这两个变量 */
   --accent: var(--accent-light, #4f46e5);
   --on-accent: #ffffff;
 

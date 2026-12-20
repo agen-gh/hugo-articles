@@ -1,5 +1,6 @@
-/* 主题切换。
-   <head> 里的内联脚本已经赶在首屏绘制前设好了 data-theme，这里只负责按钮和系统主题变化。 */
+/* 主题与主题色切换。
+   <head> 里的内联脚本已经赶在首屏绘制前设好了 data-theme 和强调色，
+   这里只负责按钮、系统主题变化，以及侧栏的圆形色块。 */
 (() => {
   const root = document.documentElement;
   const KEY = "theme";
@@ -56,4 +57,45 @@
       });
     }
   }
+})();
+
+/* 主题色：点侧栏的圆形色块切换强调色，并记住选择。
+   颜色是模板校验过的十六进制值，直接写在 <html> 的内联样式上，
+   其余派生颜色（--accent、--accent-soft 等）都由它计算得来。 */
+(() => {
+  const root = document.documentElement;
+  const KEY = "accent";
+  const swatches = Array.from(document.querySelectorAll(".swatch[data-light]"));
+  if (!swatches.length) return;
+
+  const norm = (v) => (v || "").trim().toLowerCase();
+
+  const paint = () => {
+    // 内联样式为空说明站点没有配置强调色、读者也没选过，此时沿用服务端标好的第一项
+    const current = norm(root.style.getPropertyValue("--accent-light"));
+    swatches.forEach((s, i) => {
+      s.setAttribute("aria-pressed", String(current ? norm(s.dataset.light) === current : i === 0));
+    });
+  };
+
+  swatches.forEach((s) => {
+    s.addEventListener("click", () => {
+      const light = s.dataset.light;
+      const dark = s.dataset.dark || light;
+      root.classList.add("theming");
+      clearTimeout(paint.timer);
+      paint.timer = setTimeout(() => root.classList.remove("theming"), 300);
+
+      root.style.setProperty("--accent-light", light);
+      root.style.setProperty("--accent-dark", dark);
+      try {
+        localStorage.setItem(KEY, JSON.stringify({ light, dark }));
+      } catch (e) {
+        /* 隐私模式下写入失败，忽略 */
+      }
+      paint();
+    });
+  });
+
+  paint();
 })();

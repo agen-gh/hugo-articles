@@ -16,13 +16,14 @@ copyright = '© 阿根'
   description = '记录学习与工作中的一切。'
   # 主题模式：toggle 跟随系统并可手动切换（默认）；auto 只跟随系统；dark / light 强制
   mode = 'toggle'
-  # 强调色（十六进制），分别用于浅色和深色模式
+  # 强调色（十六进制），分别用于浅色和深色模式。
+  # 它也是侧栏「主题色」里默认选中的颜色；候选列表可用 params.accentColors 替换，不设则用内置的五组
   accentColor = '#4f46e5'
   accentColorDark = '#8b93ff'
   # 启用数学公式（构建期渲染，不需要浏览器加载公式脚本）
   katex = true
 
-  # 社交链接，显示在顶栏右侧和首页侧栏。icon 是内置图标名：
+  # 社交链接，显示在顶栏右侧。icon 是内置图标名：
   # github、twitter、facebook、linkedin、youtube、instagram、mail、rss、globe、link
   [[params.social]]
     name = 'GitHub'

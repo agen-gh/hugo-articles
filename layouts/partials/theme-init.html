@@ -1,4 +1,8 @@
-{{- /* 在首屏绘制前确定主题。toggle：记住的手动选择 > 系统；auto：始终跟随系统；dark / light 已在服务端写死。 */ -}}
+{{- /*
+  在首屏绘制前确定主题和主题色，避免先画出默认值再跳变。
+  主题：toggle 时记住的手动选择 > 系统；auto 始终跟随系统；dark / light 已在服务端写死。
+  主题色：恢复读者上次在侧栏选的颜色，只接受十六进制值。
+*/ -}}
 <script>
   (function (d, m) {
     var t = null;
@@ -10,5 +14,14 @@
       "data-theme",
       m === "dark" || m === "light" ? m : m === "auto" ? sys : t === "dark" || t === "light" ? t : sys,
     );
+
+    var HEX = /^#[0-9a-fA-F]{3,8}$/;
+    try {
+      var a = JSON.parse(localStorage.getItem("accent") || "null");
+      if (a && HEX.test(a.light) && HEX.test(a.dark)) {
+        d.style.setProperty("--accent-light", a.light);
+        d.style.setProperty("--accent-dark", a.dark);
+      }
+    } catch (e) {}
   })(document.documentElement, "{{ . }}");
 </script>

@@ -1,5 +1,5 @@
 {{- /*
-  右侧栏：概览 → 标签 → 链接。
+  右侧栏：概览 → 标签 → 主题色。
   filter=true（首页）时标签用于就地筛选，没有脚本时是指向标签页的普通链接；
   其它页面里标签是普通链接，current 指定的标签会标为当前项。
   showTags=false 时不输出标签区块（标签总览页的主栏已经列了全部标签）。
@@ -15,6 +15,54 @@
   {{- $tags = $tags | append (dict "name" $name "count" (len (where $tax.Pages "Params.hidden" "ne" true)) "url" $tax.Page.RelPermalink) -}}
 {{- end -}}
 {{- $tags = sort $tags "count" "desc" -}}
+
+{{- /*
+  主题色：内置五组（浅色、深色模式各一个取值），可用 params.accentColors 整体替换；显式设为空数组则不显示。
+  params.accentColor 是默认选中的颜色；它不在列表里时，会作为第一个圆点出现。
+  只接受十六进制颜色，避免把任意文本写进 style 属性。
+*/ -}}
+{{- $palette := slice
+  (dict "name" "靛蓝" "light" "#4f46e5" "dark" "#8b93ff")
+  (dict "name" "玫红" "light" "#e11d48" "dark" "#fb7185")
+  (dict "name" "蓝" "light" "#2563eb" "dark" "#6aa6ff")
+  (dict "name" "绿" "light" "#0b8060" "dark" "#3fd5a3")
+  (dict "name" "橙" "light" "#c2410c" "dark" "#ff9550")
+-}}
+{{- /* Hugo 会把 params 的键名转为小写，isset 也要用小写的键 */ -}}
+{{- $explicit := isset site.Params "accentcolors" -}}
+{{- if $explicit }}{{ $palette = site.Params.accentColors }}{{ end -}}
+{{- $hex := "^[0-9a-fA-F]{3,8}$" -}}
+{{- $colors := slice -}}
+{{- range $palette }}
+  {{- $l := .light | default "" | string -}}
+  {{- $d := .dark | default $l | string -}}
+  {{- if and (findRE $hex (strings.TrimPrefix "#" $l)) (findRE $hex (strings.TrimPrefix "#" $d)) }}
+    {{- $colors = $colors | append (dict "name" (.name | default $l | string) "light" $l "dark" $d) -}}
+  {{- end -}}
+{{- end -}}
+{{- $palette = $colors -}}
+
+{{- $accent := site.Params.accentColor | default "" | string -}}
+{{- $selected := "" -}}
+{{- with $palette }}{{ $selected = lower (string (index . 0).light) }}{{ end -}}
+{{- /* 显式设为空数组表示不显示主题色切换，这时也不再追加 accentColor */ -}}
+{{- if and (or (not $explicit) $palette) $accent (findRE $hex (strings.TrimPrefix "#" $accent)) }}
+  {{- $hit := false -}}
+  {{- range $palette }}
+    {{- if eq (lower (string .light)) (lower $accent) }}{{ $hit = true }}{{ end -}}
+  {{- end -}}
+  {{- if $hit }}
+    {{- $selected = lower $accent -}}
+  {{- else }}
+    {{- $dark := site.Params.accentColorDark | default "" | string -}}
+    {{- if not (findRE $hex (strings.TrimPrefix "#" $dark)) }}{{ $dark = "#8b93ff" }}{{ end -}}
+    {{- /* 排到第一位：append 只能接在末尾，这里重新拼一个切片 */ -}}
+    {{- $head := slice (dict "name" "自定义" "light" $accent "dark" $dark) -}}
+    {{- range $palette }}{{ $head = $head | append . }}{{ end -}}
+    {{- $palette = $head -}}
+    {{- $selected = lower $accent -}}
+  {{- end -}}
+{{- end -}}
 
 <aside class="sidebar" aria-label="侧边栏">
   <section class="sidebar-block sidebar-block--stats">
@@ -53,17 +101,21 @@
   </section>
   {{- end }}
 
-  {{- if or (site.Params.social) (site.Home.OutputFormats.Get "rss") }}
-  <section class="sidebar-block sidebar-block--links">
-    <h2 class="sidebar-title">链接</h2>
-    <div class="links">
-      {{- range site.Params.social }}
-      <a class="link" href="{{ .url }}" target="_blank" rel="noopener">
-        {{ partial "icon.html" (.icon | default "link") }}{{ .name }}
-      </a>
-      {{- end }}
-      {{- with site.Home.OutputFormats.Get "rss" }}
-      <a class="link" href="{{ .RelPermalink }}">{{ partial "icon.html" "rss" }}RSS 订阅</a>
+  {{- with $palette }}
+  <section class="sidebar-block sidebar-block--accent">
+    <h2 class="sidebar-title">主题色</h2>
+    <div class="swatches" role="group" aria-label="主题色">
+      {{- range . }}
+      <button
+        type="button"
+        class="swatch"
+        style="--swatch-light: {{ .light }}; --swatch-dark: {{ .dark }};"
+        data-light="{{ .light }}"
+        data-dark="{{ .dark }}"
+        aria-label="{{ .name }}"
+        title="{{ .name }}"
+        aria-pressed="{{ eq (lower (string .light)) $selected }}"
+      ></button>
       {{- end }}
     </div>
   </section>

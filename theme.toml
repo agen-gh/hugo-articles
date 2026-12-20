@@ -17,6 +17,7 @@ tags = ['blog', 'articles', 'notes', 'clean', 'dark', 'responsive']
 
 features = [
   'light/dark theme',
+  'accent color picker',
   'search',
   'tags',
   'table of contents',

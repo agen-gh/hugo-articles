@@ -28,7 +28,8 @@
 ## 特点
 
 - **明暗主题**：默认跟随系统，可手动切换并记住选择；首屏绘制前就定好主题，刷新不闪烁
-- **首页**：搜索（按标题和标签），标签筛选，筛选结果可深链接（`#tag=标签名`），右侧栏显示概览、标签和链接
+- **主题色**：侧栏一排圆形色块，点击即切换全站强调色并记住选择；浅色、深色模式各有一套取值
+- **首页**：搜索（按标题和标签），标签筛选，筛选结果可深链接（`#tag=标签名`），右侧栏显示概览、标签和主题色
 - **文章页**：宽屏右侧吸顶目录，窄屏折叠为面板；标题锚点；代码块带语言标签和复制按钮；宽表格可横向滚动；图片点击放大；上一篇 / 下一篇
 - **数学公式**：构建期渲染，浏览器不需要加载任何公式脚本
 - **Mermaid 图表**：只在含图表的页面、页面空闲后按需加载；切换明暗时自动重绘
@@ -71,6 +72,11 @@ ignoreFiles = ['themes/.*/content/.*']
   mode = 'toggle'
   accentColor = '#4f46e5'
   accentColorDark = '#8b93ff'
+  # 可选：侧栏「主题色」的候选列表。不设则用内置的五组，设为空数组则不显示
+  # [[params.accentColors]]
+  #   name = '青'
+  #   light = '#0891b2'
+  #   dark = '#22d3ee'
   katex = true
 
   [[params.social]]
@@ -113,13 +119,14 @@ ignoreFiles = ['themes/.*/content/.*']
 | --- | --- |
 | `params.description` | 站点描述，显示在首页标题下方，也用作搜索引擎描述 |
 | `params.mode` | `toggle`（默认）跟随系统且可手动切换；`auto` 只跟随系统；`dark` / `light` 强制指定 |
-| `params.accentColor` / `accentColorDark` | 浅色 / 深色模式下的强调色，十六进制 |
+| `params.accentColor` / `accentColorDark` | 浅色 / 深色模式下的强调色，十六进制。也是侧栏主题色里默认选中的那一项 |
+| `params.accentColors` | 可选。侧栏主题色的候选列表，每项含 `name`、`light`、`dark`。不设则用内置的五组；设为空数组 `[]` 则不显示主题色切换。`accentColor` 不在列表里时，会作为第一个圆点出现 |
 | `params.katex` | 是否渲染数学公式（旧键名 `params.math` 仍然可用） |
-| `params.social` | 顶栏和侧栏里的链接。`icon` 可选：`github` `twitter` `facebook` `linkedin` `youtube` `instagram` `mail` `rss` `globe` `link`（默认） |
+| `params.social` | 顶栏里的链接。`icon` 可选：`github` `twitter` `facebook` `linkedin` `youtube` `instagram` `mail` `rss` `globe` `link`（默认） |
 | `params.footer` | 可选。页脚右侧的文字，可含 HTML；默认是「由 Hugo 驱动」 |
 | `params.og_image` | 可选。分享卡片用的图片路径 |
 | `menus.main` | 可选。顶栏菜单 |
-| `outputs.home` | 包含 `RSS` 时侧栏会出现订阅链接 |
+| `outputs.home` | 包含 `RSS` 时会生成订阅源，供阅读器订阅 |
 | `ignoreFiles` | 屏蔽主题目录里的演示文章，仅作为子模块安装时需要 |
 
 ## 写作
