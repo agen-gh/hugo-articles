@@ -1,7 +1,10 @@
 name = 'articles'
 license = 'MIT'
 licenselink = 'https://github.com/agen-gh/hugo-articles/LICENSE'
-description = 'A Hugo theme for articles'
+description = '专用于个人知识笔记的 Hugo 主题：简洁、现代，以阅读为先'
+
+# 主题要求 Hugo >= 0.132.0（数学公式在构建期渲染）
+min_version = '0.132.0'
 
 # The home page of the theme, where the source can be found
 homepage = 'https://github.com/agen-gh/hugo-articles'
@@ -10,8 +13,20 @@ homepage = 'https://github.com/agen-gh/hugo-articles'
 demosite = 'https://agen-gh.github.io/hugo-articles'
 
 # Taxonomy terms
-tags = ['blog', 'articles']
-features = ['global search', 'white/dark theme', 'mobile adaptation']
+tags = ['blog', 'articles', 'notes', 'clean', 'dark', 'responsive']
+
+features = [
+  'light/dark theme',
+  'search',
+  'tags',
+  'table of contents',
+  'code block with copy button',
+  'math (KaTeX, rendered at build time)',
+  'mermaid diagrams',
+  'image lightbox',
+  'rss',
+  '404 page',
+]
 
 # If the theme has a single author
 [author]

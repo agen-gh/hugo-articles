@@ -1,7 +1,7 @@
 # <p align="center">Hugo Articles Theme</p>
 
 <p align="center">
-专用于个人知识笔记主题，没有花里胡哨的功能，简约至上！
+专用于个人知识笔记的 Hugo 主题，简洁、现代，以阅读为先。
 </p>
 
 <p align="center">
@@ -21,114 +21,143 @@
   </a>
 </p>
 
-![home](https://raw.githubusercontent.com/agen-gh/hugo-articles/refs/heads/main/images/merged.jpg)
+![首页（左：浅色模式，右：深色模式）](https://raw.githubusercontent.com/agen-gh/hugo-articles/refs/heads/main/images/merged.jpg)
+
+本仓库既是主题本身，也是它的演示站点。
 
 ## 特点
-- 支持亮/暗主题
-- 支持全局搜索（只允许搜索文章标题）
-- 支持katex数学公式语法
-- 支持侧边显示文章目录结构
-- 适配PC、平板、手机等各种屏幕尺寸
-- 不支持mermaid
-- 不支持shortcodes
 
+- **明暗主题**：默认跟随系统，可手动切换并记住选择；首屏绘制前就定好主题，刷新不闪烁
+- **首页**：搜索（按标题和标签），标签筛选，筛选结果可深链接（`#tag=标签名`），右侧栏显示概览、标签和链接
+- **文章页**：宽屏右侧吸顶目录，窄屏折叠为面板；标题锚点；代码块带语言标签和复制按钮；宽表格可横向滚动；图片点击放大；上一篇 / 下一篇
+- **数学公式**：构建期渲染，浏览器不需要加载任何公式脚本
+- **Mermaid 图表**：只在含图表的页面、页面空闲后按需加载；切换明暗时自动重绘
+- **轻量**：整站一个样式文件（约 24 KB）和一个脚本文件（约 9 KB），没有任何第三方运行时
+- **响应式与无障碍**：适配手机、平板、桌面；全部功能键盘可达，尊重 `prefers-reduced-motion`
+- **其它**：RSS、JSON 输出、404 页面、规范的 `title` / 描述 / 分享卡片
 
-## 使用教程
-clone自己的项目到本地并切换到项目的根目录，比如有一个blog项目：
-```bash
-cd blog
-```
-在blog项目中创建名为themes的目录
-```bash
-mkdir themes
-```
-将主题代码仓库clone到themes目录下
+## 环境要求
+
+Hugo **0.132.0 或更高版本**，标准版即可。数学公式依赖 0.132.0 引入的构建期渲染。
+
+## 安装
+
+在站点根目录把主题添加为子模块：
+
 ```bash
 git submodule add https://github.com/agen-gh/hugo-articles themes/articles
 ```
-在`content/posts`目录（content目录下可以任意创建子目录，不一定是posts）下添加内容文件，文件内容模板如下：
-```md
----
-title: 测试文件
-date: 2024-12-09T14:49:41+0800
-description: "这是一个测试文件"
-tags: [test]
----
 
+然后在站点配置里加上 `theme = 'articles'`，并按下一节补齐其余配置。运行 `hugo server` 即可预览。
 
-# 1. 概述
-欢迎使用articles主题！
-```
+## 配置
 
+下面是一份完整可用的配置，按需修改 `baseURL`、`title`、`copyright` 和 `params`：
 
-最后一步，也是非常重要的一步：修改你的项目根目录下的config.toml文件（此处，是修改blog根目录下的config.toml文件），并添加一下内容：
-```bash
-theme="articles"
-```
-其中`articles`就是主题的目录名字（不是路径，只是目录的名字！），两者一定要相同。
-
-最后执行`hugo server`运行，如果不出意外的话，应该能看到正常的渲染结果。
-
-### 配置
 ```toml
-baseURL = 'https://agen-gh.github.io/blog'
-languageCode = 'en-us'
-timeZone = "Asia/Shanghai"
+baseURL = 'https://example.com/'
+defaultContentLanguage = 'zh-cn' # 语言键必须全小写
+locale = 'zh-CN' # 输出到 <html lang>
+timeZone = 'Asia/Shanghai'
 title = '只是笔记'
+copyright = '© 你的名字' # 没写年份时，页脚会自动补上当前年份
+theme = 'articles'
 
-theme="articles"
-copyright = "© 阿根"
-
-# 忽略 themes 目录下的 content 目录
-ignoreFiles = ["themes/.*/content/.*"]
+# 作为子模块安装时，不带入本仓库的演示文章
+ignoreFiles = ['themes/.*/content/.*']
 
 [params]
+  description = '记录学习与工作中的一切。'
+  mode = 'toggle'
+  accentColor = '#4f46e5'
+  accentColorDark = '#8b93ff'
   katex = true
-  mode = "toggle"
-  useCDN = false
+
   [[params.social]]
-    name = "GitHub"
-    icon = "github"
-    url = "https://github.com/agen-gh/blog"
+    name = 'GitHub'
+    icon = 'github'
+    url = 'https://github.com/your-name'
 
 [outputs]
-  home = ["HTML", "JSON"]
+  home = ['HTML', 'RSS', 'JSON']
 
 [menus]
-  [[menu.main]]
-    #name = "Archive"
-    name = "tag"
-    url = "/tags"
+  # 可选：顶栏站名右侧的菜单。不需要就删掉整个 [menus]
+  [[menus.main]]
+    name = '标签'
+    url = '/tags/'
     weight = 1
 
 [markup]
-  [markup.goldmark]
-    [markup.goldmark.extensions]
-      [markup.goldmark.extensions.passthrough]
-        enable = true
+  [markup.goldmark.renderer]
+    unsafe = true # 允许在文章里直接写 HTML
+  [markup.goldmark.extensions.passthrough]
+    enable = true # 数学公式在构建期渲染，必须开启
+    [markup.goldmark.extensions.passthrough.delimiters]
+      block = [['\[', '\]'], ['$$', '$$']]
+      inline = [['\(', '\)'], ['$','$']]
   [markup.highlight]
-    noClasses = false
+    noClasses = false # 保持 false，代码高亮才会使用主题的配色
     tabWidth = 2
   [markup.tableOfContents]
     startLevel = 1
     endLevel = 6
-
-[pagination]
-  disablePagination = true
 
 [taxonomies]
   tag = 'tags'
 ```
 
 ### 配置说明
-- `baseURL`：githubpage主页的url。一定要注意最后有没有多一个`/`，因为多一个或者少一个`/`，对于hugo解析路径可能会出错。
-- `title`：网页的名字。
-- `params`：自定义hugo参数。
-  - `params.social`：配置社交平台，icon是从feather.js中直接获取的，目前只试了github平台，其他平台没有尝试。
-- `menus`：配置菜单项
-  - `name`：可以随便配置
-  - `url`：一定是hugo生成的pulic目录下的目录名，`/`其中就是代表pulic。
-- `markup`：配置markdown解析器，建议非必要不要修改了。
-- `pagination`：配置分页，此处分页功能被禁用。
 
-建议可以完全采用这个配置，根据需要修改`baseURL、title、params`，其他参数非常不建议修改！
+| 配置 | 说明 |
+| --- | --- |
+| `params.description` | 站点描述，显示在首页标题下方，也用作搜索引擎描述 |
+| `params.mode` | `toggle`（默认）跟随系统且可手动切换；`auto` 只跟随系统；`dark` / `light` 强制指定 |
+| `params.accentColor` / `accentColorDark` | 浅色 / 深色模式下的强调色，十六进制 |
+| `params.katex` | 是否渲染数学公式（旧键名 `params.math` 仍然可用） |
+| `params.social` | 顶栏和侧栏里的链接。`icon` 可选：`github` `twitter` `facebook` `linkedin` `youtube` `instagram` `mail` `rss` `globe` `link`（默认） |
+| `params.footer` | 可选。页脚右侧的文字，可含 HTML；默认是「由 Hugo 驱动」 |
+| `params.og_image` | 可选。分享卡片用的图片路径 |
+| `menus.main` | 可选。顶栏菜单 |
+| `outputs.home` | 包含 `RSS` 时侧栏会出现订阅链接 |
+| `ignoreFiles` | 屏蔽主题目录里的演示文章，仅作为子模块安装时需要 |
+
+## 写作
+
+文章属性：
+
+```md
+---
+title: 文章标题
+date: 2024-12-09T14:49:41+0800
+description: 一句话摘要，显示在首页列表里
+tags: [markdown]
+---
+```
+
+加上 `hidden: true` 可以让文章不出现在首页和标签列表里（仍然可以直接访问）。
+
+数学公式用 `$...$`（行内）或 `$$...$$`（块级）：
+
+```md
+行内公式 $E = mc^2$。
+
+$$
+\sum_{i=1}^{n} i = \frac{n(n+1)}{2}
+$$
+```
+
+Mermaid 图表写成语言为 `mermaid` 的代码块：
+
+````md
+```mermaid
+flowchart TD
+  A --> B
+```
+````
+
+图片用标准的 Markdown 语法 `![描述](图片地址)`，点击可以放大查看。
+
+## 许可证
+
+[MIT](https://github.com/agen-gh/hugo-articles/blob/main/LICENSE)
