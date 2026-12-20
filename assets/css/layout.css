@@ -1,0 +1,214 @@
+/* ==========================================================================
+   页面骨架：顶栏、双栏布局、页脚
+   ========================================================================== */
+
+/* ---------- 顶栏 ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+
+.site-header .inner {
+  max-width: var(--container);
+  height: var(--header-h);
+  margin: 0 auto;
+  padding: 0 var(--pad-x);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.brand:hover {
+  opacity: 0.8;
+}
+
+/* 站点图标：强调色圆角方块里放站名的第一个字 */
+.brand .mark {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.brand .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 可选的自定义菜单项（menus.main） */
+.nav-link {
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--fg-2);
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.nav-link:hover {
+  background: var(--surface);
+  color: var(--fg);
+}
+
+.nav-sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 6px;
+  background: var(--border);
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--fg-2);
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.icon-btn:hover {
+  background: var(--surface);
+  color: var(--fg);
+}
+
+/* 主题按钮里同时放了月亮和太阳，按当前主题显示其中一个 */
+.theme-toggle .icon-sun {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle .icon-sun {
+  display: block;
+}
+
+:root[data-theme="dark"] .theme-toggle .icon-moon {
+  display: none;
+}
+
+/* ---------- 双栏布局 ---------- */
+/* 宽屏：左主栏 + 右侧栏（272px）；窄屏：拆成单列，顺序由各区块的 order 决定 */
+.layout {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 64px var(--pad-x) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sidebar-w);
+  gap: var(--gap);
+  align-items: start;
+}
+
+/* 404：没有侧栏。main 会自动撑满顶栏和页脚之间的空间，这里只需把提示内容垂直居中 */
+.layout--404 {
+  align-content: center;
+}
+
+/* ---------- 页脚 ---------- */
+.site-footer {
+  margin-top: 80px;
+  border-top: 1px solid var(--border);
+}
+
+.site-footer .inner {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 20px var(--pad-x);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--fg-3);
+}
+
+.site-footer .inner a:hover {
+  color: var(--fg);
+}
+
+/* ---------- 窄屏：单列 ---------- */
+@media (max-width: 960px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+    /* 宽屏上的 start 是为了不让侧栏跟着列表拉伸；单列时各区块必须撑满宽度 */
+    align-items: stretch;
+    gap: 0;
+    padding-top: 48px;
+  }
+
+  /* 拆掉两个栏的容器，让里面的区块直接参与排序。
+     限定为 .layout 的直接子元素，优先级要压过 components.css 里的 .sidebar { display: flex } */
+  .layout > .main-col,
+  .layout > .sidebar {
+    display: contents;
+  }
+
+  /* 默认排在第三：文章列表、正文 */
+  .main-col > * {
+    order: 3;
+  }
+
+  /* 第一：标题区、页头 */
+  .hero,
+  .page-head {
+    order: 1;
+  }
+
+  /* 第二：标签筛选，紧贴着它所筛选的列表 */
+  .sidebar-block--tags {
+    order: 2;
+    margin-top: 32px;
+  }
+
+  .sidebar-block--stats {
+    order: 4;
+    margin-top: 48px;
+  }
+
+  .sidebar-block--links {
+    order: 5;
+    margin-top: 28px;
+  }
+
+  /* 文章页的右侧目录在窄屏上改为页首的折叠面板，原来的侧栏整体隐藏 */
+  .layout > .sidebar.post-sidebar {
+    display: none;
+  }
+
+  /* 单列时纵向居中改由 justify-content 负责 */
+  .layout--404 {
+    justify-content: center;
+  }
+}
