@@ -1,47 +1,55 @@
 baseURL = 'https://agen-gh.github.io/hugo-articles'
-languageCode = 'en-us'
-timeZone = "Asia/Shanghai"
-title = "只是笔记"
-copyright = "© 阿根"
+# 语言键必须全小写；带地区的写法（zh-CN）由 locale 提供，输出到 <html lang>
+defaultContentLanguage = 'zh-cn'
+locale = 'zh-CN'
+timeZone = 'Asia/Shanghai'
+title = '只是笔记'
+copyright = '© 阿根'
 
 [module]
   [module.hugoVersion]
     extended = false
-    min = "0.116.0"
+    min = '0.132.0'
 
 [params]
+  # 站点描述，显示在首页标题下方，也用于搜索引擎的描述
+  description = '记录学习与工作中的一切。'
+  # 主题模式：toggle 跟随系统并可手动切换（默认）；auto 只跟随系统；dark / light 强制
+  mode = 'toggle'
+  # 强调色（十六进制），分别用于浅色和深色模式
+  accentColor = '#4f46e5'
+  accentColorDark = '#8b93ff'
+  # 启用数学公式（构建期渲染，不需要浏览器加载公式脚本）
   katex = true
-  mode = "toggle"
-  useCDN = false
+
+  # 社交链接，显示在顶栏右侧和首页侧栏。icon 是内置图标名：
+  # github、twitter、facebook、linkedin、youtube、instagram、mail、rss、globe、link
   [[params.social]]
-    name = "GitHub"
-    icon = "github"
-    url = "https://github.com/agen-gh/hugo-articles"
+    name = 'GitHub'
+    icon = 'github'
+    url = 'https://github.com/agen-gh/hugo-articles'
 
 [outputs]
-  home = ["HTML", "JSON"]
-
-[menus]
-  [[menu.main]]
-    #name = "Archive"
-    name = "tag"
-    url = "/tags"
-    weight = 1
+  home = ['HTML', 'RSS', 'JSON']
 
 [markup]
   [markup.goldmark]
+    [markup.goldmark.renderer]
+      # 允许在笔记里直接写 HTML
+      unsafe = true
     [markup.goldmark.extensions]
+      # 数学公式：$...$ 行内，$$...$$ 和 \[...\] 块级
       [markup.goldmark.extensions.passthrough]
         enable = true
+        [markup.goldmark.extensions.passthrough.delimiters]
+          block = [['\[', '\]'], ['$$', '$$']]
+          inline = [['\(', '\)'], ['$', '$']]
   [markup.highlight]
     noClasses = false
     tabWidth = 2
   [markup.tableOfContents]
     startLevel = 1
     endLevel = 6
-
-[pagination]
-  disablePagination = true
 
 [taxonomies]
   tag = 'tags'
